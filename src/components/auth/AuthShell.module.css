@@ -1,0 +1,58 @@
+.page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background:
+    radial-gradient(ellipse 50% 40% at 90% 0%, var(--color-peach) 0%, transparent 55%),
+    linear-gradient(180deg, var(--color-white) 0%, var(--color-mist) 100%);
+}
+
+.header {
+  padding: calc(var(--space) * 3) calc(var(--space) * 3);
+  max-width: var(--container);
+  width: 100%;
+  margin-inline: auto;
+}
+
+.main {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: calc(var(--space) * 4) calc(var(--space) * 3) calc(var(--space) * 8);
+}
+
+.card {
+  width: 100%;
+  max-width: 460px;
+  background: var(--color-white);
+  border-radius: var(--radius);
+  padding: calc(var(--space) * 5);
+  box-shadow: var(--shadow-card);
+}
+
+.title {
+  font-size: var(--text-h2);
+  font-weight: 700;
+  color: var(--color-navy);
+  margin-bottom: calc(var(--space) * 1);
+}
+
+.subtitle {
+  font-size: var(--text-body);
+  color: var(--color-slate-gray);
+  margin-bottom: calc(var(--space) * 4);
+}
+
+.footer {
+  padding: calc(var(--space) * 3);
+  text-align: center;
+  font-size: var(--text-note);
+  color: var(--color-slate-gray);
+}
+
+@media (max-width: 560px) {
+  .card {
+    padding: calc(var(--space) * 4);
+  }
+}
