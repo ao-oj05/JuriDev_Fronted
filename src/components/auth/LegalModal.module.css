@@ -1,0 +1,118 @@
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: rgba(0, 32, 63, 0.65);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: calc(var(--space) * 2);
+}
+
+.dialog {
+  width: 100%;
+  max-width: 720px;
+  max-height: 86vh;
+  background: var(--color-white);
+  border-radius: var(--radius);
+  box-shadow: 0 24px 64px rgba(0, 32, 63, 0.28);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: modalIn 0.26s ease-out;
+}
+
+@keyframes modalIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--space) * 2);
+  padding: calc(var(--space) * 2.5) calc(var(--space) * 3);
+  border-bottom: 1px solid #d9e2ec;
+  background: var(--color-white);
+}
+
+.title {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 1.25rem;
+  color: var(--color-navy); /* 16.4:1 AAA */
+}
+
+.closeBtn {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-sm);
+  border: 1px solid #d5dee8;
+  background: var(--color-white);
+  color: var(--color-navy);
+  font-weight: 700;
+  font-size: 1rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background 0.16s ease;
+}
+
+.closeBtn:hover {
+  background: var(--color-mist);
+}
+
+.body {
+  flex: 1;
+  overflow-y: auto;
+  padding: calc(var(--space) * 3);
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: calc(var(--space) * 2);
+  padding: calc(var(--space) * 2.5) calc(var(--space) * 3);
+  border-top: 1px solid #d9e2ec;
+  background: var(--color-mist);
+}
+
+.secondaryBtn {
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: var(--text-note);
+  color: var(--color-navy); /* 16.4:1 AAA */
+  background: var(--color-white);
+  border: 2px solid var(--color-navy);
+  border-radius: var(--radius);
+  padding: 10px 20px;
+  transition: background 0.16s ease;
+}
+
+.secondaryBtn:hover {
+  background: #e2eaf2;
+}
+
+.acceptBtn {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: var(--text-note);
+  color: var(--color-navy); /* 5.7:1 AA sobre naranja (regla PDF: botones naranjas llevan texto azul) */
+  background: var(--color-orange);
+  border-radius: var(--radius);
+  padding: 12px 24px;
+  transition: background 0.16s ease;
+}
+
+.acceptBtn:hover {
+  background: var(--color-orange-soft);
+}
