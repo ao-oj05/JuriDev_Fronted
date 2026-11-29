@@ -183,3 +183,35 @@
   font-size: var(--text-note);
   color: var(--color-slate-gray);
 }
+
+/* ── Estado de unidades (badge inline) ── */
+.statusCompleted {
+  color: #22a750;
+  font-weight: 600;
+}
+
+.statusUnlocked {
+  color: var(--color-orange);
+  font-weight: 500;
+}
+
+.statusLocked {
+  color: var(--color-slate-gray);
+  font-weight: 400;
+}
+
+/* ── Botón bloqueado (reemplaza continueBtn) ── */
+.lockedBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: calc(var(--space) * 1.25) calc(var(--space) * 2.5);
+  border-radius: var(--radius);
+  background: #eaf0f6;
+  color: var(--color-slate-gray);
+  font-size: 0.875rem;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: not-allowed;
+  user-select: none;
+}

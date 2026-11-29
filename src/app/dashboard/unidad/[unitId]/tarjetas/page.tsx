@@ -5,7 +5,8 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { UNITS } from "@/lib/mock/data";
-import { toggleFavorite, isFavorite } from "@/lib/mock/progress";
+import { toggleFavorite as mockToggleFav, isFavorite } from "@/lib/mock/progress";
+import { toggleFavorite as apiToggleFav } from "@/lib/api";
 import Logo from "@/components/Logo";
 import playerStyles from "../../player.module.css";
 import styles from "./tarjetas.module.css";
@@ -63,8 +64,13 @@ export default function FlashcardsPage({
 
   function handleFav(e: React.MouseEvent) {
     e.stopPropagation();
-    const now = toggleFavorite(card.id);
-    setFavs((prev) => ({ ...prev, [card.id]: now }));
+    // Intentar con el backend real; si falla, caer en mock
+    const newState = !favs[card.id];
+    setFavs((prev) => ({ ...prev, [card.id]: newState }));
+    apiToggleFav({ unit_id: unitId, card_id: card.id }).catch(() => {
+      // Fallback: usar mock local
+      mockToggleFav(card.id);
+    });
   }
 
   const isLast = index === cards.length - 1;

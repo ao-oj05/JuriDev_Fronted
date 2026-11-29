@@ -5,15 +5,11 @@ import Link from "next/link";
 import { getUser } from "@/lib/auth/token";
 import { getBestScore } from "@/lib/mock/progress";
 import { UNITS } from "@/lib/mock/data";
+import { getDashboard, ApiError } from "@/lib/api";
 import type { AuthUser } from "@/types/auth";
+import type { UnitSummary } from "@/lib/api";
 import DashboardShell from "./DashboardShell";
 import styles from "./home.module.css";
-
-/** Calcula el progreso global como porcentaje de unidades aprobadas.>=70 aprobatoria*/
-function globalProgress(unitIds: string[]) {
-  const passed = unitIds.filter((id) => getBestScore(id) >= 70).length;
-  return unitIds.length === 0 ? 0 : Math.round((passed / unitIds.length) * 100);
-}
 
 /** SVG ring progress */
 function RingProgress({ pct }: { pct: number }) {
@@ -46,22 +42,46 @@ function RingProgress({ pct }: { pct: number }) {
   );
 }
 
+/** Calcula progreso global con datos mock (fallback cuando el backend no responde) */
+function localProgress(unitIds: string[]) {
+  const passed = unitIds.filter((id) => getBestScore(id) >= 70).length;
+  return {
+    pct: unitIds.length === 0 ? 0 : Math.round((passed / unitIds.length) * 100),
+    passed,
+  };
+}
+
 export default function DashboardPage() {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [pct, setPct] = useState(0);
   const [passed, setPassed] = useState(0);
+  const [apiUnits, setApiUnits] = useState<UnitSummary[] | null>(null);
   const initialized = useRef(false);
 
   useEffect(() => {
     if (initialized.current) return;
     initialized.current = true;
+
     const u = getUser<AuthUser>();
-    const ids = UNITS.map((u2) => u2.id);
-    const p = globalProgress(ids);
-    const passedCount = ids.filter((id) => getBestScore(id) >= 70).length;
     setUser(u);
-    setPct(p);
-    setPassed(passedCount);
+
+    // Intentar cargar datos reales del backend
+    getDashboard()
+      .then((data) => {
+        setPct(data.global_progress_percent);
+        setPassed(data.completed_units_count);
+        setApiUnits(data.units);
+      })
+      .catch((err) => {
+        // Fallback a datos locales si el backend no está disponible
+        if (!(err instanceof ApiError) || err.status >= 500) {
+          const ids = UNITS.map((u2) => u2.id);
+          const local = localProgress(ids);
+          setPct(local.pct);
+          setPassed(local.passed);
+        }
+        // Si es 401 → el router lo manejará con el guard de sesión
+      });
   }, []);
 
   const firstName = user?.full_name?.split(" ")[0] ?? "estudiante";
@@ -78,26 +98,50 @@ export default function DashboardPage() {
         {/* ── Recorrido ── */}
         <div>
           <p className={styles.sectionLabel}>Tu recorrido</p>
-          {UNITS.map((unit) => (
-            <div key={unit.id} className={styles.unitCard}>
-              <span className={styles.unitNumber}>
-                {String(unit.number).padStart(2, "0")}
-              </span>
-              <div className={styles.unitBody}>
-                <p className={styles.unitMeta}>
-                  {unit.durationMin} min · {unit.flashcards.length} tarjetas
-                </p>
-                <h2 className={styles.unitTitle}>{unit.title}</h2>
-                <p className={styles.unitDesc}>{unit.description}</p>
+          {UNITS.map((unit) => {
+            // Si tenemos datos del backend, usar el estatus real de la unidad
+            const apiUnit = apiUnits?.find((au) => au.order === unit.number);
+            const isLocked = apiUnit?.status === "LOCKED";
+            return (
+              <div key={unit.id} className={styles.unitCard}>
+                <span className={styles.unitNumber}>
+                  {String(unit.number).padStart(2, "0")}
+                </span>
+                <div className={styles.unitBody}>
+                  <p className={styles.unitMeta}>
+                    {unit.durationMin} min · {unit.flashcards.length} tarjetas
+                    {apiUnit && (
+                      <span className={
+                        apiUnit.status === "COMPLETED"
+                          ? styles.statusCompleted
+                          : apiUnit.status === "LOCKED"
+                          ? styles.statusLocked
+                          : styles.statusUnlocked
+                      }>
+                        {apiUnit.status === "COMPLETED"
+                          ? " · Completada"
+                          : apiUnit.status === "LOCKED"
+                          ? " · Bloqueada"
+                          : " · En progreso"}
+                      </span>
+                    )}
+                  </p>
+                  <h2 className={styles.unitTitle}>{unit.title}</h2>
+                  <p className={styles.unitDesc}>{unit.description}</p>
+                </div>
+                {isLocked ? (
+                  <span className={styles.lockedBtn}>🔒 Bloqueada</span>
+                ) : (
+                  <Link
+                    href={`/dashboard/unidad/${unit.id}`}
+                    className={styles.continueBtn}
+                  >
+                    Continuar
+                  </Link>
+                )}
               </div>
-              <Link
-                href={`/dashboard/unidad/${unit.id}`}
-                className={styles.continueBtn}
-              >
-                Continuar
-              </Link>
-            </div>
-          ))}
+            );
+          })}
         </div>
 
         {/* ── Progress card ── */}

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { UNITS } from "@/lib/mock/data";
 import { saveBestScore, setUnitProgress } from "@/lib/mock/progress";
+import { submitQuiz } from "@/lib/api";
 import Logo from "@/components/Logo";
 import playerStyles from "../../player.module.css";
 import styles from "./quiz.module.css";
@@ -23,6 +24,7 @@ export default function QuizPage({
   const [index, setIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [showResults, setShowResults] = useState(false);
+  const [apiScore, setApiScore] = useState<number | null>(null);
 
   const question = questions[index];
   const selected = answers[question.id];
@@ -32,19 +34,36 @@ export default function QuizPage({
     setAnswers((prev) => ({ ...prev, [question.id]: optId }));
   }
 
-  function handleNext() {
+  async function handleNext() {
     if (!selected) return;
     if (index < questions.length - 1) {
       setIndex(index + 1);
     } else {
-      // Calculate score
-      const correct = questions.filter(
-        (q) => answers[q.id] === q.correctId
-      ).length;
-      const score = Math.round((correct / questions.length) * 100);
-      saveBestScore(unitId, score);
-      if (unit && score >= unit.passingScore) {
-        setUnitProgress(unitId, "completed");
+      const payload = {
+        answers: questions.map((q) => ({
+          question_id: q.id,
+          selected_option_index: q.options.findIndex((o) => o.id === answers[q.id]),
+        })),
+      };
+
+      try {
+        const result = await submitQuiz(unitId, payload);
+        setApiScore(result.score);
+        saveBestScore(unitId, result.score);
+        if (result.is_approved) {
+          setUnitProgress(unitId, "completed");
+        }
+      } catch {
+        // Fallback a calificación local si el backend no responde
+        const correct = questions.filter(
+          (q) => answers[q.id] === q.correctId
+        ).length;
+        const score = Math.round((correct / questions.length) * 100);
+        setApiScore(null);
+        saveBestScore(unitId, score);
+        if (unit && score >= unit.passingScore) {
+          setUnitProgress(unitId, "completed");
+        }
       }
       setShowResults(true);
     }
@@ -55,7 +74,7 @@ export default function QuizPage({
     const correct = questions.filter(
       (q) => answers[q.id] === q.correctId
     ).length;
-    const score = Math.round((correct / questions.length) * 100);
+    const score = apiScore ?? Math.round((correct / questions.length) * 100);
     const passed = score >= unit.passingScore;
     const wrong = questions.filter((q) => answers[q.id] !== q.correctId);
     const r = 68;

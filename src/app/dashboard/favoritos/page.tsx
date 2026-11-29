@@ -2,45 +2,76 @@
 
 import { useEffect, useRef, useState } from "react";
 import DashboardShell from "../DashboardShell";
-import { getFavorites, toggleFavorite } from "@/lib/mock/progress";
+import { getFavorites as getMockFavorites, toggleFavorite as mockToggle } from "@/lib/mock/progress";
+import { getFavorites, toggleFavorite } from "@/lib/api";
 import { UNITS } from "@/lib/mock/data";
 import type { Flashcard } from "@/lib/mock/data";
+import type { FavoriteCard } from "@/lib/api";
 import styles from "./favoritos.module.css";
 
-type FavCard = Flashcard & { unitTitle: string };
+type FavCard = { id: string; concept: string; definition: string; unitTitle: string };
+
+function toFavCard(fc: FavoriteCard): FavCard {
+  return {
+    id: fc.card_id,
+    concept: fc.concept,
+    definition: fc.definition,
+    unitTitle: fc.unit_id,
+  };
+}
+
+function buildMockCards(): FavCard[] {
+  const favIds = getMockFavorites();
+  const result: FavCard[] = [];
+  for (const unit of UNITS) {
+    for (const card of unit.flashcards as Flashcard[]) {
+      if (favIds.includes(card.id)) {
+        result.push({ id: card.id, concept: card.concept, definition: (card as unknown as { explanation: string }).explanation, unitTitle: unit.title });
+      }
+    }
+  }
+  return result;
+}
 
 export default function FavoritosPage() {
   const [cards, setCards] = useState<FavCard[]>([]);
   const [flipped, setFlipped] = useState<Record<string, boolean>>({});
+  const [useApi, setUseApi] = useState(false);
   const initialized = useRef(false);
-
-  function buildCards(): FavCard[] {
-    const favIds = getFavorites();
-    const result: FavCard[] = [];
-    for (const unit of UNITS) {
-      for (const card of unit.flashcards) {
-        if (favIds.includes(card.id)) {
-          result.push({ ...card, unitTitle: unit.title });
-        }
-      }
-    }
-    return result;
-  }
 
   useEffect(() => {
     if (initialized.current) return;
     initialized.current = true;
-    setCards(buildCards());
-   
+
+    // Intentar cargar desde backend
+    getFavorites()
+      .then((data) => {
+        setCards(data.favorite_cards.map(toFavCard));
+        setUseApi(true);
+      })
+      .catch(() => {
+        // Fallback a datos mock locales
+        setCards(buildMockCards());
+      });
   }, []);
+
   function handleFlip(id: string) {
     setFlipped((prev) => ({ ...prev, [id]: !prev[id] }));
   }
 
-  function handleRemoveFav(id: string, e: React.MouseEvent) {
+  async function handleRemoveFav(id: string, e: React.MouseEvent) {
     e.stopPropagation();
-    toggleFavorite(id);
-    setCards(buildCards());
+    if (useApi) {
+      // Encontrar unit_id del card
+      const card = cards.find((c) => c.id === id);
+      if (card) {
+        await toggleFavorite({ unit_id: card.unitTitle, card_id: id }).catch(() => {});
+        setCards((prev) => prev.filter((c) => c.id !== id));
+      }
+    } else {
+      mockToggle(id);
+      setCards(buildMockCards());
+    }
   }
 
   return (
@@ -96,7 +127,7 @@ export default function FavoritosPage() {
                 {/* Back */}
                 <div className={`${styles.face} ${styles.back}`}>
                   <p className={styles.backLabel}>Explicación</p>
-                  <p className={styles.backText}>{card.explanation}</p>
+                  <p className={styles.backText}>{card.definition}</p>
                   <p className={styles.tapBack}>Toca para volver</p>
                 </div>
               </div>
