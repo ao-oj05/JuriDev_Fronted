@@ -1,0 +1,111 @@
+/* ==========================================================
+   JuriDev — Tokens de diseño globales
+   Basados en el Manual de Identidad (Octubre 2026)
+   ========================================================== */
+
+:root {
+  /* ---------- Paleta principal ---------- */
+  --color-navy: #00203f; /* Azul Medianoche */
+  --color-orange: #f77003; /* Naranja Ámbar */
+  --color-white: #ffffff; /* Blanco */
+
+  /* ---------- Paleta secundaria ---------- */
+  --color-steel-blue: #1f4e79; /* Azul Acero: enlaces, íconos, activos */
+  --color-slate-gray: #5b6b7d; /* Gris Pizarra: texto secundario */
+  --color-mist: #eaf0f6; /* Niebla: fondos de sección y tarjetas */
+  --color-orange-soft: #ffb27a; /* Naranja Suave: hover/resaltes */
+  --color-peach: #fde6d3; /* Durazno: avisos y notas */
+
+  /* ---------- Estados de la plataforma ---------- */
+  --color-success: #1e8e5a; /* Aprobado (80 % o más) */
+  --color-error: #b3261e; /* Error */
+  --color-locked: #5b6b7d; /* Bloqueado */
+
+  /* ---------- Tipografía ---------- */
+  --font-heading: var(--font-poppins), "Poppins", sans-serif;
+  --font-body: var(--font-inter), "Inter", sans-serif;
+
+  /* Jerarquía (Manual Tipografías) */
+  --text-h1: clamp(2.25rem, 4vw, 2.5rem); /* Poppins Bold 40 px */
+  --text-h2: clamp(1.75rem, 3vw, 1.75rem); /* Poppins SemiBold 28 px */
+  --text-h3: 1.25rem; /* Poppins SemiBold 20 px */
+  --text-body: 1rem; /* Inter Regular 16 px */
+  --text-note: 0.875rem; /* Inter Regular 14 px */
+
+  /* ---------- Radios y espaciado ---------- */
+  --radius: 16px; /* Esquinas de 16 px */
+  --radius-sm: 8px;
+  --space: 8px; /* Espaciados en múltiplos de 8 px */
+  --container: 1152px;
+
+  /* ---------- Elevaciones ---------- */
+  --shadow-card: 0 12px 32px rgba(0, 32, 63, 0.08);
+  --shadow-soft: 0 6px 20px rgba(0, 32, 63, 0.06);
+}
+
+/* ---------- Reset base ---------- */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+html,
+body {
+  max-width: 100vw;
+  overflow-x: hidden;
+}
+
+body {
+  font-family: var(--font-body);
+  font-size: var(--text-body);
+  line-height: 1.6;
+  color: var(--color-navy);
+  background: var(--color-white);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-heading);
+  line-height: 1.2;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+  border: none;
+  background: none;
+}
+
+/* ---------- Utilidad de contenedor ---------- */
+.container {
+  width: 100%;
+  max-width: var(--container);
+  margin-inline: auto;
+  padding-inline: calc(var(--space) * 3);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
