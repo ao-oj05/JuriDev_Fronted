@@ -17,23 +17,26 @@ function globalProgress(unitIds: string[]) {
 
 /** SVG ring progress */
 function RingProgress({ pct }: { pct: number }) {
-  const r = 48;
+  const r = 70;
   const circ = 2 * Math.PI * r;
   const dash = circ * (pct / 100);
   return (
     <div className={styles.ring}>
-      <svg viewBox="0 0 120 120" width={120} height={120}>
+      <svg viewBox="0 0 172 172" width={172} height={172}>
         <circle
-          cx={60} cy={60} r={r}
-          fill="none" stroke="#eaf0f6" strokeWidth={10}
+          cx={86} cy={86} r={r}
+          fill="none" stroke="#eaf0f6" strokeWidth={12}
         />
         <circle
-          cx={60} cy={60} r={r}
-          fill="none" stroke="#f77003" strokeWidth={10}
+          cx={86} cy={86} r={r}
+          fill="none" stroke="#f77003" strokeWidth={12}
           strokeDasharray={`${dash} ${circ}`}
           strokeLinecap="round"
-          transform="rotate(-90 60 60)"
+          transform="rotate(-90 86 86)"
         />
+        {pct === 0 && (
+          <circle cx={86} cy={16} r={6} fill="#f77003" />
+        )}
       </svg>
       <div className={styles.ringText}>
         <span className={styles.ringValue}>{pct}%</span>

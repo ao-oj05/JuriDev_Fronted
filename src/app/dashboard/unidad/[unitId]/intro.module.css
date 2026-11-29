@@ -1,19 +1,44 @@
 /* Unit intro page */
 
-.owl {
-  width: 90px;
-  height: 90px;
-  background: var(--color-mist);
-  border-radius: 24px;
+.owlWrap {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-bottom: calc(var(--space) * 2);
+  min-width: 180px;
+  min-height: 130px;
+  margin-bottom: calc(var(--space) * 1);
+}
+
+.unitBgNumber {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-heading);
+  font-weight: 800;
+  font-size: 8.5rem;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: #e6ecf2;
+  user-select: none;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.owl {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
 }
 
 .owlSvg {
-  width: 60px;
-  height: 60px;
+  width: 84px;
+  height: auto;
 }
 
 .unitMeta {

@@ -35,8 +35,13 @@ export default function UnitIntroPage({
 
       {/* Body */}
       <div className={playerStyles.body} style={{ alignItems: "center" }}>
-        <div className={styles.owl}>
-          <OwlIcon className={styles.owlSvg} />
+        <div className={styles.owlWrap}>
+          <span className={styles.unitBgNumber} aria-hidden="true">
+            {String(unit.number).padStart(2, "0")}
+          </span>
+          <div className={styles.owl}>
+            <OwlIcon className={styles.owlSvg} />
+          </div>
         </div>
         <p className={styles.unitMeta}>
           Unidad {unit.number} · {unit.durationMin} min
