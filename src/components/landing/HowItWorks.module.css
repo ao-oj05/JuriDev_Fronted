@@ -1,0 +1,128 @@
+.section {
+  background: var(--color-white);
+  padding: calc(var(--space) * 12) 0;
+}
+
+.anchor {
+  display: block;
+  position: relative;
+  top: calc(var(--space) * -10);
+  visibility: hidden;
+}
+
+/* ---------- Encabezado ---------- */
+.header {
+  max-width: 46rem;
+  margin: 0 auto calc(var(--space) * 8);
+  text-align: center;
+}
+
+.eyebrow {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: var(--text-note);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-orange);
+  margin-bottom: calc(var(--space) * 3);
+}
+
+.title {
+  font-size: var(--text-h1);
+  font-weight: 700;
+  color: var(--color-navy);
+  margin-bottom: calc(var(--space) * 3);
+}
+
+.titleAccent {
+  display: block;
+  color: var(--color-orange);
+}
+
+.lead {
+  font-size: 1.0625rem;
+  line-height: 1.7;
+  color: var(--color-slate-gray);
+}
+
+/* ---------- Tarjetas de pasos ---------- */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  list-style: none;
+  border-top: 1px solid var(--color-mist);
+  border-bottom: 1px solid var(--color-mist);
+}
+
+.card {
+  padding: calc(var(--space) * 5) calc(var(--space) * 4) calc(var(--space) * 6);
+  border-right: 1px solid var(--color-mist);
+}
+
+.card:last-child {
+  border-right: none;
+}
+
+.cardTop {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: calc(var(--space) * 4);
+}
+
+.iconBox {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--color-peach);
+  color: var(--color-orange);
+}
+
+.icon {
+  width: 26px;
+  height: 26px;
+}
+
+.number {
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: var(--text-note);
+  color: var(--color-orange);
+}
+
+.cardTitle {
+  font-size: var(--text-h3);
+  font-weight: 600;
+  color: var(--color-navy);
+  margin-bottom: calc(var(--space) * 1.5);
+}
+
+.cardDescription {
+  font-size: var(--text-body);
+  line-height: 1.7;
+  color: var(--color-slate-gray);
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 860px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+
+  .card {
+    border-right: none;
+    border-bottom: 1px solid var(--color-mist);
+  }
+
+  .card:last-child {
+    border-bottom: none;
+  }
+}
+
+@media (max-width: 560px) {
+  .section {
+    padding: calc(var(--space) * 8) 0;
+  }
+}
