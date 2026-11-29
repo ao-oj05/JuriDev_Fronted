@@ -1,0 +1,35 @@
+.logo {
+  display: inline-flex;
+  align-items: center;
+}
+
+.owl {
+  width: 44px;
+  height: auto;
+  flex-shrink: 0;
+  object-fit: contain;
+}
+
+.fullLogo {
+  height: 44px;
+  width: auto;
+  flex-shrink: 0;
+  object-fit: contain;
+}
+
+/* Versión negativa: sobre fondos oscuros como el Footer */
+.negative {
+  background: rgba(255, 255, 255, 0.96);
+  padding: 6px 14px;
+  border-radius: 12px;
+}
+
+@media (max-width: 480px) {
+  .fullLogo {
+    height: 44px;
+  }
+
+  .owl {
+    width: 38px;
+  }
+}
