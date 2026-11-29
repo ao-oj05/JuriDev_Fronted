@@ -1,0 +1,183 @@
+/* Dashboard Home — progress ring + unit list */
+
+.eyebrow {
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: var(--text-note);
+  color: var(--color-orange);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: calc(var(--space) * 1.5);
+}
+
+.hello {
+  font-size: clamp(2rem, 4vw, 2.75rem);
+  font-weight: 700;
+  color: var(--color-navy);
+  margin-bottom: calc(var(--space) * 1);
+}
+
+.subtitle {
+  font-size: 1rem;
+  color: var(--color-slate-gray);
+  margin-bottom: calc(var(--space) * 5);
+}
+
+/* ── Layout ── */
+.layout {
+  display: grid;
+  grid-template-columns: 1fr 280px;
+  gap: calc(var(--space) * 4);
+  align-items: start;
+}
+
+/* ── Recorrido section ── */
+.sectionLabel {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: var(--text-note);
+  color: var(--color-orange);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: calc(var(--space) * 3);
+}
+
+.unitCard {
+  background: var(--color-white);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-card);
+  padding: calc(var(--space) * 3) calc(var(--space) * 4);
+  display: flex;
+  align-items: flex-start;
+  gap: calc(var(--space) * 3);
+  margin-bottom: calc(var(--space) * 3);
+}
+
+.unitNumber {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 1.5rem;
+  color: var(--color-orange);
+  min-width: 36px;
+  padding-top: 2px;
+}
+
+.unitBody {
+  flex: 1;
+}
+
+.unitMeta {
+  font-size: 0.75rem;
+  color: var(--color-slate-gray);
+  margin-bottom: calc(var(--space) * 1);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.unitTitle {
+  font-family: var(--font-heading);
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--color-navy);
+  margin-bottom: calc(var(--space) * 1);
+}
+
+.unitDesc {
+  font-size: var(--text-note);
+  color: var(--color-slate-gray);
+  line-height: 1.6;
+}
+
+.continueBtn {
+  flex-shrink: 0;
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: var(--text-note);
+  color: var(--color-white);
+  background: var(--color-orange);
+  border-radius: var(--radius-sm);
+  padding: calc(var(--space) * 1.5) calc(var(--space) * 3);
+  transition: background 0.2s ease;
+  white-space: nowrap;
+  align-self: center;
+}
+.continueBtn:hover {
+  background: #d96002;
+}
+
+/* ── Progress card ── */
+.progressCard {
+  background: var(--color-white);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-card);
+  padding: calc(var(--space) * 4);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--space) * 4);
+}
+
+.progressTitle {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: var(--text-note);
+  color: var(--color-orange);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  align-self: flex-start;
+}
+
+.ring {
+  position: relative;
+  width: 120px;
+  height: 120px;
+}
+
+.ringText {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.ringValue {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 1.5rem;
+  color: var(--color-navy);
+  line-height: 1;
+}
+
+.ringLabel {
+  font-size: 0.6875rem;
+  color: var(--color-slate-gray);
+  margin-top: 2px;
+}
+
+.divider {
+  width: 100%;
+  height: 1px;
+  background: var(--color-mist);
+}
+
+.unitsCount {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.unitsValue {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 2rem;
+  color: var(--color-orange);
+  line-height: 1;
+}
+
+.unitsLabel {
+  font-size: var(--text-note);
+  color: var(--color-slate-gray);
+}
