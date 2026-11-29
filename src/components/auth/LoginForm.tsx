@@ -3,9 +3,8 @@
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { apiFetch, ApiError } from "@/lib/api/client";
+import { loginStudent, ApiError } from "@/lib/api";
 import { setToken, setUser } from "@/lib/auth/token";
-import type { AuthResponse } from "@/types/auth";
 import styles from "./AuthForm.module.css";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -57,12 +56,9 @@ export default function LoginForm() {
 
     setLoading(true);
     try {
-      const response = await apiFetch<AuthResponse>("/auth/login", {
-        method: "POST",
-        body: { email, password },
-      });
-      setToken(response.data.token_jwt);
-      setUser(response.data.user);
+      const authData = await loginStudent({ email, password });
+      setToken(authData.token_jwt);
+      setUser(authData.user);
       router.push("/dashboard");
     } catch (err) {
       if (err instanceof ApiError && err.status === 401) {

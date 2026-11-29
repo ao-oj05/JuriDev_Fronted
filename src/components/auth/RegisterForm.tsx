@@ -3,14 +3,13 @@
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { apiFetch, ApiError } from "@/lib/api/client";
+import { registerStudent, ApiError } from "@/lib/api";
 import { setToken, setUser } from "@/lib/auth/token";
 import {
   PRIVACY_NOTICE,
   TERMS_AND_CONDITIONS,
   type LegalDocument,
 } from "@/lib/legal/documents";
-import type { AuthResponse } from "@/types/auth";
 import LegalModal from "./LegalModal";
 import styles from "./AuthForm.module.css";
 
@@ -71,18 +70,14 @@ export default function RegisterForm() {
 
     setLoading(true);
     try {
-      const response = await apiFetch<AuthResponse>("/auth/register", {
-        method: "POST",
-        body: {
-          full_name: fullName.trim(),
-          email,
-          password,
-          privacy_notice_accepted: privacy,
-          terms_accepted: terms,
-        },
+      const authData = await registerStudent({
+        full_name: fullName.trim(),
+        email,
+        password,
+        privacy_notice_accepted: true,
       });
-      setToken(response.data.token_jwt);
-      setUser(response.data.user);
+      setToken(authData.token_jwt);
+      setUser(authData.user);
       router.push("/dashboard");
     } catch (err) {
       if (err instanceof ApiError && err.status === 409) {
