@@ -1,0 +1,290 @@
+/* Mi Progreso page */
+
+.eyebrow {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: var(--text-note);
+  color: var(--color-orange);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: calc(var(--space) * 1.5);
+}
+
+.title {
+  font-size: clamp(2rem, 4vw, 2.5rem);
+  font-weight: 700;
+  color: var(--color-navy);
+  margin-bottom: calc(var(--space) * 1);
+}
+
+.subtitle {
+  font-size: 1rem;
+  color: var(--color-slate-gray);
+  margin-bottom: calc(var(--space) * 5);
+}
+
+/* ── Summary cards row ── */
+.summaryRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: calc(var(--space) * 3);
+  margin-bottom: calc(var(--space) * 5);
+}
+
+.card {
+  background: var(--color-white);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-card);
+  padding: calc(var(--space) * 4);
+}
+
+/* Global progress card */
+.globalRow {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--space) * 4);
+  margin-bottom: calc(var(--space) * 2);
+}
+
+.ring {
+  position: relative;
+  width: 100px;
+  height: 100px;
+  flex-shrink: 0;
+}
+.ringText {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.ringValue {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 1.25rem;
+  color: var(--color-navy);
+  line-height: 1;
+}
+.ringLabel {
+  font-size: 0.6875rem;
+  color: var(--color-slate-gray);
+  margin-top: 2px;
+}
+
+.globalInfo {}
+.globalBadge {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: var(--text-note);
+  color: var(--color-orange);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: calc(var(--space) * 1);
+}
+.globalTitle {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 1.25rem;
+  color: var(--color-navy);
+  margin-bottom: calc(var(--space) * 1);
+}
+.globalDesc {
+  font-size: var(--text-note);
+  color: var(--color-slate-gray);
+  line-height: 1.6;
+}
+
+/* Stats card */
+.statsCard {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.statNum {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 2rem;
+  color: var(--color-orange);
+  line-height: 1;
+}
+.statLabel {
+  font-size: 0.75rem;
+  color: var(--color-slate-gray);
+  text-align: center;
+}
+
+/* ── Unit breakdown ── */
+.sectionHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: calc(var(--space) * 1);
+}
+.sectionLabel {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: var(--text-note);
+  color: var(--color-orange);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.sectionHint {
+  font-size: var(--text-note);
+  color: var(--color-orange);
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.sectionTitle {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 1.5rem;
+  color: var(--color-navy);
+  margin-bottom: calc(var(--space) * 3);
+}
+
+.unitRow {
+  background: var(--color-white);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-soft);
+  margin-bottom: calc(var(--space) * 2);
+  overflow: hidden;
+}
+
+.unitRowHeader {
+  display: flex;
+  align-items: center;
+  padding: calc(var(--space) * 2.5) calc(var(--space) * 3);
+  cursor: pointer;
+  gap: calc(var(--space) * 2);
+}
+.unitNum {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 1.125rem;
+  color: var(--color-orange);
+  min-width: 30px;
+}
+.unitName {
+  flex: 1;
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: 1rem;
+  color: var(--color-navy);
+}
+.unitStatus {
+  font-size: var(--text-note);
+  color: var(--color-slate-gray);
+}
+
+.unitScore {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 1rem;
+  color: var(--color-navy);
+  display: flex;
+  align-items: center;
+  gap: calc(var(--space) * 1);
+}
+
+.chevron {
+  font-size: 0.75rem;
+  color: var(--color-slate-gray);
+  transition: transform 0.25s ease;
+}
+.chevronOpen {
+  transform: rotate(180deg);
+}
+
+/* Expanded detail */
+.unitDetail {
+  border-top: 1px solid var(--color-mist);
+  padding: calc(var(--space) * 4) calc(var(--space) * 4) calc(var(--space) * 4);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: calc(var(--space) * 4);
+}
+
+.detailSection {}
+.detailLabel {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: var(--text-note);
+  color: var(--color-orange);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: calc(var(--space) * 1.5);
+}
+.detailDesc {
+  font-size: var(--text-note);
+  color: var(--color-slate-gray);
+  line-height: 1.6;
+  margin-bottom: calc(var(--space) * 2.5);
+}
+
+.objectives {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--space) * 1);
+}
+.objective {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: var(--text-note);
+  color: var(--color-slate-gray);
+  line-height: 1.5;
+}
+.checkIcon {
+  color: var(--color-orange);
+  font-size: 0.6875rem;
+  margin-top: 3px;
+  flex-shrink: 0;
+}
+
+.conceptsGrid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--space) * 1);
+}
+.conceptPill {
+  font-size: var(--text-note);
+  color: var(--color-steel-blue);
+  border: 1px solid #c5d4e3;
+  border-radius: 100px;
+  padding: 4px 14px;
+}
+
+.bestResult {
+  font-size: var(--text-note);
+  color: var(--color-slate-gray);
+  margin-top: calc(var(--space) * 3);
+  grid-column: 1;
+}
+
+.continueLink {
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: var(--text-note);
+  color: var(--color-white);
+  background: var(--color-orange);
+  border-radius: 100px;
+  padding: calc(var(--space) * 1.25) calc(var(--space) * 4);
+  grid-column: 2;
+  justify-self: end;
+  align-self: end;
+  transition: background 0.2s ease;
+}
+.continueLink:hover { background: #d96002; }
