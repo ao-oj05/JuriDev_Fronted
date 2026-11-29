@@ -96,39 +96,48 @@ export default function ProgresoPage() {
       </div>
 
       {/* Unit breakdown */}
+      <p className={styles.sectionLabel}>Resumen por unidad</p>
       <div className={styles.sectionHeader}>
-        <p className={styles.sectionLabel}>Resumen por unidad</p>
+        <h2 className={styles.sectionTitle}>Lo que has aprendido</h2>
         <span className={styles.sectionHint}>
           Despliega una unidad para consultar su contenido.
         </span>
       </div>
-      <h2 className={styles.sectionTitle}>Lo que has aprendido</h2>
 
       {UNITS.map((unit) => {
         const score = scores[unit.id] ?? 0;
         const passed = score >= unit.passingScore;
         const isOpen = openUnit === unit.id;
-        const statusLabel = passed ? "Aprobada" : score > 0 ? "En progreso" : "En progreso";
+        const statusLabel = passed ? "Aprobada" : "En progreso";
 
         return (
           <div key={unit.id} className={styles.unitRow}>
             <div
               className={styles.unitRowHeader}
               onClick={() => setOpenUnit(isOpen ? null : unit.id)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  setOpenUnit(isOpen ? null : unit.id);
+                }
+              }}
               role="button"
+              tabIndex={0}
               aria-expanded={isOpen}
             >
               <span className={styles.unitNum}>
                 {String(unit.number).padStart(2, "0")}
               </span>
-              <div>
+              <div className={styles.unitInfo}>
                 <p className={styles.unitName}>{unit.title}</p>
                 <p className={styles.unitStatus}>{statusLabel}</p>
               </div>
               <span className={styles.unitScore}>
                 {score}%
                 <span className={`${styles.chevron} ${isOpen ? styles.chevronOpen : ""}`}>
-                  ∨
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <polyline points="6 9 12 15 18 9" />
+                  </svg>
                 </span>
               </span>
             </div>

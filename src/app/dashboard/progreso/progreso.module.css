@@ -123,12 +123,6 @@
 }
 
 /* ── Unit breakdown ── */
-.sectionHeader {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: calc(var(--space) * 1);
-}
 .sectionLabel {
   font-family: var(--font-heading);
   font-weight: 700;
@@ -136,25 +130,34 @@
   color: var(--color-orange);
   text-transform: uppercase;
   letter-spacing: 0.08em;
+  margin-bottom: calc(var(--space) * 1);
 }
+
+.sectionHeader {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: calc(var(--space) * 2);
+  flex-wrap: wrap;
+  margin-bottom: calc(var(--space) * 3);
+}
+
 .sectionHint {
   font-size: var(--text-note);
-  color: var(--color-orange);
-  cursor: pointer;
-  text-decoration: underline;
+  color: var(--color-slate-gray);
 }
 
 .sectionTitle {
   font-family: var(--font-heading);
   font-weight: 700;
-  font-size: 1.5rem;
+  font-size: 1.75rem;
   color: var(--color-navy);
-  margin-bottom: calc(var(--space) * 3);
 }
 
 .unitRow {
   background: var(--color-white);
   border-radius: var(--radius);
+  border: 1px solid #eef2f6;
   box-shadow: var(--shadow-soft);
   margin-bottom: calc(var(--space) * 2);
   overflow: hidden;
@@ -163,41 +166,57 @@
 .unitRowHeader {
   display: flex;
   align-items: center;
-  padding: calc(var(--space) * 2.5) calc(var(--space) * 3);
+  padding: calc(var(--space) * 3) calc(var(--space) * 3.5);
   cursor: pointer;
-  gap: calc(var(--space) * 2);
+  gap: calc(var(--space) * 2.5);
+  width: 100%;
+  transition: background 0.15s ease;
 }
+
+.unitRowHeader:hover {
+  background: #fafbfd;
+}
+
 .unitNum {
   font-family: var(--font-heading);
   font-weight: 700;
-  font-size: 1.125rem;
+  font-size: 1.25rem;
   color: var(--color-orange);
-  min-width: 30px;
+  min-width: 34px;
 }
-.unitName {
+
+.unitInfo {
   flex: 1;
+  min-width: 0;
+}
+
+.unitName {
   font-family: var(--font-heading);
   font-weight: 600;
-  font-size: 1rem;
+  font-size: 1.0625rem;
   color: var(--color-navy);
+  margin-bottom: 2px;
 }
 .unitStatus {
-  font-size: var(--text-note);
+  font-size: 0.8125rem;
   color: var(--color-slate-gray);
 }
 
 .unitScore {
   font-family: var(--font-heading);
   font-weight: 700;
-  font-size: 1rem;
+  font-size: 1.125rem;
   color: var(--color-navy);
   display: flex;
   align-items: center;
-  gap: calc(var(--space) * 1);
+  gap: calc(var(--space) * 1.5);
+  margin-left: auto;
+  flex-shrink: 0;
 }
 
 .chevron {
-  font-size: 0.75rem;
+  display: inline-flex;
+  align-items: center;
   color: var(--color-slate-gray);
   transition: transform 0.25s ease;
 }
