@@ -1,0 +1,74 @@
+/* Shared player layout: top bar + centered content */
+
+.page {
+  min-height: 100vh;
+  background: linear-gradient(160deg, #f8f9fb 0%, #eaf0f6 100%);
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── Top bar ── */
+.topBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: calc(var(--space) * 2.5) calc(var(--space) * 5);
+  background: var(--color-white);
+  border-bottom: 1px solid #e8edf3;
+}
+
+.topLeft {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--space) * 3);
+}
+
+.homeLink {
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: var(--text-note);
+  color: var(--color-slate-gray);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: color 0.15s ease;
+}
+.homeLink:hover { color: var(--color-navy); }
+
+.progressBarWrap {
+  width: 240px;
+  height: 6px;
+  background: #e8edf3;
+  border-radius: 99px;
+  overflow: hidden;
+}
+.progressBarFill {
+  height: 100%;
+  background: var(--color-orange);
+  border-radius: 99px;
+  transition: width 0.3s ease;
+}
+
+.progressText {
+  font-size: var(--text-note);
+  color: var(--color-slate-gray);
+}
+
+.saveBtn {
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: var(--text-note);
+  color: var(--color-slate-gray);
+  transition: color 0.15s ease;
+}
+.saveBtn:hover { color: var(--color-navy); }
+
+/* ── Centered body ── */
+.body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding: calc(var(--space) * 7) calc(var(--space) * 4) calc(var(--space) * 5);
+}
