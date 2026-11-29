@@ -31,16 +31,22 @@
 }
 
 .input::placeholder {
-  color: #9aa8b8;
+  color: var(--color-slate-gray); /* 5.5:1 AA sobre blanco */
 }
 
-.input:focus {
-  outline: none;
+.input:focus-visible {
+  outline: 3px solid var(--color-steel-blue);
+  outline-offset: 1px;
   border-color: var(--color-steel-blue);
-  box-shadow: 0 0 0 3px rgba(31, 78, 121, 0.15);
 }
 
-/* ---------- Checkbox del Aviso de Privacidad (RN-06) ---------- */
+/* ---------- Checkboxes legales (RN-06 + Términos) ---------- */
+.legalGroup {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--space) * 1.5);
+}
+
 .checkboxRow {
   display: flex;
   align-items: flex-start;
@@ -48,23 +54,31 @@
 }
 
 .checkbox {
-  width: 18px;
-  height: 18px;
-  margin-top: 3px;
+  width: 20px;
+  height: 20px;
+  margin-top: 2px;
   flex-shrink: 0;
-  accent-color: var(--color-orange);
+  accent-color: var(--color-steel-blue);
   cursor: pointer;
 }
 
 .privacyText {
   font-size: var(--text-note);
   line-height: 1.5;
-  color: var(--color-slate-gray);
+  color: var(--color-navy); /* 16.4:1 AAA sobre blanco */
 }
 
-.privacyText strong {
+.legalLinkBtn {
+  display: inline;
+  padding: 0;
+  font-weight: 700;
+  color: var(--color-steel-blue); /* 8.7:1 AAA sobre blanco */
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.legalLinkBtn:hover {
   color: var(--color-navy);
-  font-weight: 600;
 }
 
 /* ---------- Mensajes de error ---------- */
@@ -78,7 +92,7 @@
   color: var(--color-navy);
 }
 
-/* ---------- Botón primario ---------- */
+/* ---------- Botón primario (Azul Medianoche sobre Naranja = 5.7:1 AA) ---------- */
 .submit {
   display: inline-flex;
   align-items: center;
@@ -86,18 +100,18 @@
   gap: calc(var(--space) * 1.5);
   width: 100%;
   font-family: var(--font-heading);
-  font-weight: 600;
+  font-weight: 700;
   font-size: var(--text-body);
-  color: var(--color-white);
+  color: var(--color-navy);
   background: var(--color-orange);
   border-radius: var(--radius);
   padding: calc(var(--space) * 2) calc(var(--space) * 3);
   margin-top: calc(var(--space) * 1);
-  transition: background 0.2s ease;
+  transition: background 0.16s ease;
 }
 
 .submit:hover:not(:disabled) {
-  background: #d96002;
+  background: var(--color-orange-soft);
 }
 
 .submit:disabled {

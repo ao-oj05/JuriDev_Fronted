@@ -18,12 +18,30 @@
 
 .tagline {
   font-size: var(--text-body);
-  color: rgba(255, 255, 255, 0.75);
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.links {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--space) * 3);
+  flex-wrap: wrap;
+}
+
+.link {
+  font-size: var(--text-note);
+  color: var(--color-white); /* 16.4:1 AAA sobre #00203F */
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.link:hover {
+  color: var(--color-orange-soft);
 }
 
 .copyright {
   font-size: var(--text-note);
-  color: rgba(255, 255, 255, 0.6);
+  color: rgba(255, 255, 255, 0.82);
   white-space: nowrap;
 }
 
