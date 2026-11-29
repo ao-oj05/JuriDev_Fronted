@@ -1,0 +1,130 @@
+/* Datos personales page */
+
+.wrapper {
+  max-width: 780px;
+  padding-top: calc(var(--space) * 2);
+}
+
+.card {
+  background: var(--color-white);
+  border-radius: 20px;
+  box-shadow: var(--shadow-card);
+  padding: calc(var(--space) * 5);
+  display: flex;
+  align-items: flex-start;
+  gap: calc(var(--space) * 4);
+}
+
+.avatarBox {
+  width: 72px;
+  height: 72px;
+  border-radius: 18px;
+  background: var(--color-orange);
+  color: var(--color-white);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 1.75rem;
+  flex-shrink: 0;
+  box-shadow: 0 10px 24px rgba(247, 112, 3, 0.25);
+}
+
+.formCol {
+  flex: 1;
+  min-width: 0;
+}
+
+.title {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 1.625rem;
+  color: var(--color-navy);
+  margin-bottom: 4px;
+}
+
+.subtitle {
+  font-size: var(--text-note);
+  color: var(--color-slate-gray);
+  margin-bottom: calc(var(--space) * 3.5);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--space) * 2.5);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.label {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: var(--text-note);
+  color: var(--color-navy);
+}
+
+.input {
+  width: 100%;
+  padding: 13px 16px;
+  border-radius: 10px;
+  border: 1px solid #d9e2ec;
+  background: #f8fafc;
+  font-size: 0.9375rem;
+  color: var(--color-navy);
+  outline: none;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.input:focus {
+  border-color: var(--color-orange);
+  background: var(--color-white);
+}
+
+.submitBtn {
+  align-self: flex-start;
+  margin-top: calc(var(--space) * 1);
+  padding: 13px 28px;
+  border: none;
+  border-radius: 10px;
+  background: var(--color-orange);
+  color: var(--color-white);
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 0.9375rem;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(247, 112, 3, 0.25);
+  transition: background 0.2s ease, transform 0.15s ease;
+}
+
+.submitBtn:hover {
+  background: #d96002;
+}
+
+.error {
+  font-size: var(--text-note);
+  color: var(--color-error);
+  background: #fdf2f2;
+  border-radius: 8px;
+  padding: 10px 14px;
+}
+
+.success {
+  font-size: var(--text-note);
+  color: #15803d;
+  background: #f0fdf4;
+  border-radius: 8px;
+  padding: 10px 14px;
+}
+
+@media (max-width: 600px) {
+  .card {
+    flex-direction: column;
+    padding: calc(var(--space) * 3.5);
+  }
+}
