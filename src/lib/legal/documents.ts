@@ -33,9 +33,8 @@ export const PRIVACY_NOTICE: LegalDocument = {
         "Domicilio de contacto: Tuxtla Gutiérrez, Chiapas, México.",
       ],
       bullets: [
-        "Correo de soporte: juridev.soporte@gmail.com",
-        "Correo para derechos ARCO: privacidad@juridev.app",
-        "Teléfono de contacto: 961 364 0155",
+        "Responsables: Emma Reyes Preciado y Alicia Jacqueline Ocaña Ozuna",
+        "Correos de contacto y derechos ARCO: 243687@ids.upchiapas.edu.mx y 243675@ids.upchiapas.edu.mx",
       ],
     },
     {
@@ -99,7 +98,7 @@ export const PRIVACY_NOTICE: LegalDocument = {
             "Notificación y aplicación de encuestas opcionales para la evaluación de satisfacción de la plataforma.",
           ],
           paragraphs: [
-            "El usuario puede comunicar su negativa ante las finalidades secundarias mediante el correo juridev.soporte@gmail.com; dicha negativa no condiciona el acceso a la plataforma JuriDev.",
+            "El usuario puede comunicar su negativa ante las finalidades secundarias mediante los correos 243687@ids.upchiapas.edu.mx o 243675@ids.upchiapas.edu.mx; dicha negativa no condiciona el acceso a la plataforma JuriDev.",
           ],
         },
       ],
@@ -129,7 +128,7 @@ export const PRIVACY_NOTICE: LegalDocument = {
         {
           subheading: "Procedimiento para ejercer Derechos ARCO",
           bullets: [
-            "Enviar una solicitud formal al correo privacidad@juridev.app.",
+            "Enviar una solicitud formal a los correos 243687@ids.upchiapas.edu.mx o 243675@ids.upchiapas.edu.mx.",
             "Incluir nombre completo del titular, correo electrónico vinculado a la cuenta, copia digital de identificación oficial y descripción clara del derecho a ejercer.",
             "El equipo responsable responderá en un plazo máximo de 15 a 20 días hábiles contados a partir de la recepción y validación de la solicitud.",
           ],
@@ -271,7 +270,7 @@ export const TERMS_AND_CONDITIONS: LegalDocument = {
     {
       heading: "6. Privacidad y protección de datos personales (LFPDPPP)",
       paragraphs: [
-        "El tratamiento de datos personales se realiza en estricto apego a la Ley Federal de Protección de Datos Personales en Posesión de los Particulares (LFPDPPP) de México, conforme a lo detallado en el Aviso de Privacidad. JuriDev no recolecta datos financieros ni tarjetas bancarias. Para ejercer Derechos ARCO escriba a privacidad@juridev.app (plazo de respuesta de 15 a 20 días hábiles).",
+        "El tratamiento de datos personales se realiza en estricto apego a la Ley Federal de Protección de Datos Personales en Posesión de los Particulares (LFPDPPP) de México, conforme a lo detallado en el Aviso de Privacidad. JuriDev no recolecta datos financieros ni tarjetas bancarias. Para ejercer Derechos ARCO escriba a 243687@ids.upchiapas.edu.mx o 243675@ids.upchiapas.edu.mx (plazo de respuesta de 15 a 20 días hábiles).",
       ],
     },
     {
