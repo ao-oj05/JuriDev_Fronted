@@ -110,7 +110,7 @@ export default function RegisterForm() {
             className={styles.input}
             type="text"
             autoComplete="name"
-            placeholder="Emma Reyes Preciado"
+            placeholder="Ana Sofía López García"
             value={fullName}
             onChange={(e) => setFullName(e.target.value)}
             required
