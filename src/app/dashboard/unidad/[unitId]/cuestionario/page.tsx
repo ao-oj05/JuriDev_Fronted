@@ -1,14 +1,23 @@
 "use client";
 
-import { Suspense, use, useState } from "react";
+import { Suspense, use, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { UNITS } from "@/lib/mock/data";
 import { saveBestScore, setUnitProgress } from "@/lib/mock/progress";
-import { submitQuiz } from "@/lib/api";
+import { ApiError, getQuiz, submitQuiz } from "@/lib/api";
+import type { QuizResultData } from "@/lib/api";
 import Logo from "@/components/Logo";
 import playerStyles from "../../player.module.css";
 import styles from "./quiz.module.css";
+
+type QuestionItem = {
+  id: string;
+  question: string;
+  options: { id: string; text: string }[];
+  correctId?: string;
+  reviewHint?: string;
+};
 
 export default function QuizPage({
   params,
@@ -28,26 +37,148 @@ function QuizContent({
   params: Promise<{ unitId: string }>;
 }) {
   const { unitId } = use(params);
-  const unit = UNITS.find((u) => u.id === unitId);
-  if (!unit) notFound();
+  const mockUnit = UNITS.find((u) => u.id === unitId);
 
-  const questions = unit.quiz;
-
+  const [questions, setQuestions] = useState<QuestionItem[]>(() => mockUnit?.quiz ?? []);
+  const [loading, setLoading] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [lockedError, setLockedError] = useState<string | null>(null);
   const [index, setIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [showResults, setShowResults] = useState(false);
-  const [apiScore, setApiScore] = useState<number | null>(null);
+  const [apiResult, setApiResult] = useState<QuizResultData | null>(null);
+
+  const fetchQuizData = useCallback(() => {
+    return getQuiz(unitId)
+      .then((data) => {
+        setQuestions(
+          data.questions.map((q) => ({
+            id: q.question_id,
+            question: q.statement,
+            options: q.options.map((text, idx) => ({
+              id: String(idx),
+              text,
+            })),
+          }))
+        );
+        setLoading(false);
+      })
+      .catch((err) => {
+        if (err instanceof ApiError && err.status === 403) {
+          setLockedError(
+            err.message ||
+              "Esta unidad aún está bloqueada. Aprueba la unidad anterior con al menos 80% para desbloquearla."
+          );
+        } else if (mockUnit) {
+          setQuestions(mockUnit.quiz);
+        }
+        setLoading(false);
+      });
+  }, [unitId, mockUnit]);
+
+  useEffect(() => {
+    let active = true;
+    getQuiz(unitId)
+      .then((data) => {
+        if (!active) return;
+        setQuestions(
+          data.questions.map((q) => ({
+            id: q.question_id,
+            question: q.statement,
+            options: q.options.map((text, idx) => ({
+              id: String(idx),
+              text,
+            })),
+          }))
+        );
+        setLoading(false);
+      })
+      .catch((err) => {
+        if (!active) return;
+        if (err instanceof ApiError && err.status === 403) {
+          setLockedError(
+            err.message ||
+              "Esta unidad aún está bloqueada. Aprueba la unidad anterior con al menos 80% para desbloquearla."
+          );
+        } else if (mockUnit) {
+          setQuestions(mockUnit.quiz);
+        }
+        setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [unitId, mockUnit]);
+
+  function handleRetry() {
+    setAnswers({});
+    setIndex(0);
+    setApiResult(null);
+    setShowResults(false);
+    setLoading(true);
+    setLockedError(null);
+    setSubmitError(null);
+    void fetchQuizData();
+  }
+
+  if (loading) {
+    return (
+      <div className={playerStyles.page}>
+        <div className={playerStyles.topBar}>
+          <div className={playerStyles.topLeft}>
+            <Link href="/dashboard" className={playerStyles.homeLink}>
+              <Logo />
+            </Link>
+          </div>
+          <Link href="/dashboard" className={playerStyles.saveBtn}>
+            Volver al inicio
+          </Link>
+        </div>
+        <div className={playerStyles.body} style={{ alignItems: "center" }}>
+          <p className={styles.question}>Cargando cuestionario…</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (lockedError) {
+    return (
+      <div className={playerStyles.page}>
+        <div className={playerStyles.topBar}>
+          <div className={playerStyles.topLeft}>
+            <Link href="/dashboard" className={playerStyles.homeLink}>
+              <Logo />
+            </Link>
+          </div>
+          <Link href="/dashboard" className={playerStyles.saveBtn}>
+            Volver al inicio
+          </Link>
+        </div>
+        <div className={playerStyles.body} style={{ alignItems: "center", textAlign: "center" }}>
+          <p className={styles.eyebrow}>Unidad bloqueada</p>
+          <h1 className={styles.question}>🔒 {lockedError}</h1>
+          <Link href="/dashboard" className={styles.homeBtn} style={{ marginTop: 16 }}>
+            Volver al panel
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  if (questions.length === 0) notFound();
 
   const question = questions[index];
   const selected = answers[question.id];
   const pct = Math.round(((index + 1) / questions.length) * 100);
+  const passingThreshold = apiResult?.approval_threshold ?? mockUnit?.passingScore ?? 80;
 
   function handleSelect(optId: string) {
     setAnswers((prev) => ({ ...prev, [question.id]: optId }));
   }
 
   async function handleNext() {
-    if (!selected) return;
+    if (!selected || submitting) return;
     if (index < questions.length - 1) {
       setIndex(index + 1);
     } else {
@@ -58,37 +189,50 @@ function QuizContent({
         })),
       };
 
+      setSubmitting(true);
+      setSubmitError(null);
       try {
         const result = await submitQuiz(unitId, payload);
-        setApiScore(result.score);
+        setApiResult(result);
         saveBestScore(unitId, result.score);
         if (result.is_approved) {
           setUnitProgress(unitId, "completed");
         }
-      } catch {
-        // Fallback a calificación local si el backend no responde
-        const correct = questions.filter(
-          (q) => answers[q.id] === q.correctId
-        ).length;
-        const score = Math.round((correct / questions.length) * 100);
-        setApiScore(null);
-        saveBestScore(unitId, score);
-        if (unit && score >= unit.passingScore) {
-          setUnitProgress(unitId, "completed");
+        setShowResults(true);
+      } catch (err) {
+        if (mockUnit && questions.every((q) => q.correctId)) {
+          const correct = questions.filter(
+            (q) => answers[q.id] === q.correctId
+          ).length;
+          const score = Math.round((correct / questions.length) * 100);
+          setApiResult(null);
+          saveBestScore(unitId, score);
+          if (score >= 80) {
+            setUnitProgress(unitId, "completed");
+          }
+          setShowResults(true);
+        } else if (err instanceof ApiError) {
+          setSubmitError(err.message);
+        } else {
+          setSubmitError("No se pudo enviar el cuestionario. Intenta de nuevo.");
         }
+      } finally {
+        setSubmitting(false);
       }
-      setShowResults(true);
     }
   }
 
   // ── Results ──
   if (showResults) {
-    const correct = questions.filter(
-      (q) => answers[q.id] === q.correctId
-    ).length;
-    const score = apiScore ?? Math.round((correct / questions.length) * 100);
-    const passed = score >= unit.passingScore;
-    const wrong = questions.filter((q) => answers[q.id] !== q.correctId);
+    const hasLocalAnswers = questions.every((q) => Boolean(q.correctId));
+    const localCorrect = hasLocalAnswers
+      ? questions.filter((q) => answers[q.id] === q.correctId).length
+      : Math.round(((apiResult?.score ?? 0) / 100) * questions.length);
+    const score = apiResult?.score ?? Math.round((localCorrect / questions.length) * 100);
+    const passed = apiResult ? apiResult.is_approved : score >= passingThreshold;
+    const wrong = hasLocalAnswers
+      ? questions.filter((q) => answers[q.id] !== q.correctId)
+      : [];
     const r = 68;
     const circ = 2 * Math.PI * r;
     const dash = circ * (score / 100);
@@ -125,7 +269,7 @@ function QuizContent({
                   {score}%
                 </span>
                 <span className={styles.scoreSub}>
-                  {correct}/{questions.length} correctas
+                  {localCorrect}/{questions.length} correctas
                 </span>
               </div>
             </div>
@@ -134,9 +278,11 @@ function QuizContent({
               {passed ? "¡Unidad aprobada! 🎉" : "Sigue practicando 💪"}
             </h1>
             <p className={styles.resultSubtitle}>
-              {passed
-                ? `Obtuviste ${score}%. Has superado el umbral del ${unit.passingScore}% y la siguiente unidad se ha desbloqueado.`
-                : `Obtuviste ${score}%. Necesitas al menos ${unit.passingScore}% para aprobar. Repasa los conceptos y vuelve a intentarlo.`}
+              {apiResult?.message
+                ? apiResult.message
+                : passed
+                ? `Obtuviste ${score}%. Has superado el umbral del ${passingThreshold}% y la siguiente unidad se ha desbloqueado.`
+                : `Obtuviste ${score}%. Necesitas al menos ${passingThreshold}% para aprobar. Repasa los conceptos y vuelve a intentarlo.`}
             </p>
 
             {wrong.length > 0 && (
@@ -149,7 +295,7 @@ function QuizContent({
                   return (
                     <div key={q.id} className={styles.reviewItem}>
                       <p className={styles.reviewQ}>{q.question}</p>
-                      <p className={styles.reviewHint}>{q.reviewHint}</p>
+                      {q.reviewHint && <p className={styles.reviewHint}>{q.reviewHint}</p>}
                       <p className={styles.reviewCorrect}>
                         ✓ Respuesta correcta: {correctOpt?.text}
                       </p>
@@ -162,11 +308,7 @@ function QuizContent({
             <div className={styles.resultActions}>
               <button
                 className={styles.retryBtn}
-                onClick={() => {
-                  setAnswers({});
-                  setIndex(0);
-                  setShowResults(false);
-                }}
+                onClick={handleRetry}
               >
                 Reintentar cuestionario
               </button>
@@ -211,23 +353,31 @@ function QuizContent({
         </div>
 
         <div className={styles.options}>
-          {question.options.map((opt) => (
+          {question.options.map((opt, optIdx) => (
             <button
               key={opt.id}
               className={`${styles.option} ${optionClass(opt.id)}`}
               onClick={() => handleSelect(opt.id)}
             >
-              <span className={styles.optionLabel}>{opt.id.toUpperCase()}</span>
+              <span className={styles.optionLabel}>
+                {String.fromCharCode(65 + optIdx)}
+              </span>
               {opt.text}
             </button>
           ))}
         </div>
 
+        {submitError && (
+          <p className={styles.reviewHint} role="alert" style={{ color: "#b3261e" }}>
+            {submitError}
+          </p>
+        )}
+
         <div className={styles.navRow}>
           <button
             className={styles.prevBtn}
             onClick={() => setIndex(index - 1)}
-            disabled={index === 0}
+            disabled={index === 0 || submitting}
           >
             Anterior
           </button>
@@ -235,9 +385,13 @@ function QuizContent({
           <button
             className={styles.nextBtn}
             onClick={handleNext}
-            disabled={!selected}
+            disabled={!selected || submitting}
           >
-            {index < questions.length - 1 ? "Siguiente" : "Ver resultados"}
+            {submitting
+              ? "Enviando…"
+              : index < questions.length - 1
+              ? "Siguiente"
+              : "Ver resultados"}
           </button>
         </div>
       </div>

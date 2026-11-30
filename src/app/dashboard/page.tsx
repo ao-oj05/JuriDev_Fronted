@@ -44,7 +44,7 @@ function RingProgress({ pct }: { pct: number }) {
 
 /** Calcula progreso global con datos mock (fallback cuando el backend no responde) */
 function localProgress(unitIds: string[]) {
-  const passed = unitIds.filter((id) => getBestScore(id) >= 70).length;
+  const passed = unitIds.filter((id) => getBestScore(id) >= 80).length;
   return {
     pct: unitIds.length === 0 ? 0 : Math.round((passed / unitIds.length) * 100),
     passed,
@@ -98,10 +98,34 @@ export default function DashboardPage() {
         {/* ── Recorrido ── */}
         <div>
           <p className={styles.sectionLabel}>Tu recorrido</p>
-          {UNITS.map((unit) => {
-            // Si tenemos datos del backend, usar el estatus real de la unidad
-            const apiUnit = apiUnits?.find((au) => au.order === unit.number);
-            const isLocked = apiUnit?.status === "LOCKED";
+          {(apiUnits
+            ? [...apiUnits]
+                .sort((a, b) => a.order - b.order)
+                .map((au) => {
+                  const mockMeta = UNITS.find((u) => u.number === au.order);
+                  return {
+                    id: au.unit_id,
+                    number: au.order,
+                    title: au.title,
+                    description:
+                      mockMeta?.description ??
+                      "Explora las tarjetas de estudio y aprueba el cuestionario con al menos 80% para avanzar.",
+                    durationMin: mockMeta?.durationMin ?? 25,
+                    flashcardsCount: au.total_flashcards,
+                    status: au.status,
+                  };
+                })
+            : UNITS.map((u) => ({
+                id: u.id,
+                number: u.number,
+                title: u.title,
+                description: u.description,
+                durationMin: u.durationMin,
+                flashcardsCount: u.flashcards.length,
+                status: undefined,
+              }))
+          ).map((unit) => {
+            const isLocked = unit.status === "LOCKED";
             return (
               <div key={unit.id} className={styles.unitCard}>
                 <span className={styles.unitNumber}>
@@ -109,18 +133,20 @@ export default function DashboardPage() {
                 </span>
                 <div className={styles.unitBody}>
                   <p className={styles.unitMeta}>
-                    {unit.durationMin} min · {unit.flashcards.length} tarjetas
-                    {apiUnit && (
-                      <span className={
-                        apiUnit.status === "COMPLETED"
-                          ? styles.statusCompleted
-                          : apiUnit.status === "LOCKED"
-                          ? styles.statusLocked
-                          : styles.statusUnlocked
-                      }>
-                        {apiUnit.status === "COMPLETED"
+                    {unit.durationMin} min · {unit.flashcardsCount} tarjetas
+                    {unit.status && (
+                      <span
+                        className={
+                          unit.status === "COMPLETED"
+                            ? styles.statusCompleted
+                            : unit.status === "LOCKED"
+                            ? styles.statusLocked
+                            : styles.statusUnlocked
+                        }
+                      >
+                        {unit.status === "COMPLETED"
                           ? " · Completada"
-                          : apiUnit.status === "LOCKED"
+                          : unit.status === "LOCKED"
                           ? " · Bloqueada"
                           : " · En progreso"}
                       </span>

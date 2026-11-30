@@ -6,10 +6,22 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { UNITS } from "@/lib/mock/data";
 import { toggleFavorite as mockToggleFav, isFavorite } from "@/lib/mock/progress";
-import { toggleFavorite as apiToggleFav } from "@/lib/api";
+import {
+  ApiError,
+  getFavorites,
+  getFlashcards,
+  toggleFavorite as apiToggleFav,
+} from "@/lib/api";
 import Logo from "@/components/Logo";
 import playerStyles from "../../player.module.css";
 import styles from "./tarjetas.module.css";
+
+type CardItem = {
+  id: string;
+  concept: string;
+  explanation: string;
+  example?: string;
+};
 
 export default function FlashcardsPage({
   params,
@@ -29,12 +41,12 @@ function FlashcardsContent({
   params: Promise<{ unitId: string }>;
 }) {
   const { unitId } = use(params);
-  const unit = UNITS.find((u) => u.id === unitId);
-  if (!unit) notFound();
-
   const router = useRouter();
-  const cards = unit.flashcards;
+  const mockUnit = UNITS.find((u) => u.id === unitId);
 
+  const [cards, setCards] = useState<CardItem[]>(() => mockUnit?.flashcards ?? []);
+  const [loading, setLoading] = useState(true);
+  const [lockedError, setLockedError] = useState<string | null>(null);
   const [index, setIndex] = useState(0);
   const [flipped, setFlipped] = useState(false);
   const [favs, setFavs] = useState<Record<string, boolean>>({});
@@ -43,11 +55,91 @@ function FlashcardsContent({
   useEffect(() => {
     if (initialized.current) return;
     initialized.current = true;
-    const initial: Record<string, boolean> = {};
-    cards.forEach((c) => { initial[c.id] = isFavorite(c.id); });
-    setFavs(initial);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+
+    Promise.all([
+      getFlashcards(unitId),
+      getFavorites().catch(() => null),
+    ])
+      .then(([fcData, favData]) => {
+        const sorted = [...fcData.flashcards]
+          .sort((a, b) => a.position - b.position)
+          .map((c) => ({
+            id: c.card_id,
+            concept: c.concept,
+            explanation: c.definition,
+          }));
+        setCards(sorted);
+        const favMap: Record<string, boolean> = {};
+        if (favData) {
+          favData.favorite_cards.forEach((fc) => {
+            favMap[fc.card_id] = true;
+          });
+        }
+        setFavs(favMap);
+        setLoading(false);
+      })
+      .catch((err) => {
+        if (err instanceof ApiError && err.status === 403) {
+          setLockedError(
+            err.message ||
+              "Esta unidad aún está bloqueada. Aprueba la unidad anterior con al menos 80% para desbloquearla."
+          );
+        } else if (mockUnit) {
+          const initial: Record<string, boolean> = {};
+          mockUnit.flashcards.forEach((c) => {
+            initial[c.id] = isFavorite(c.id);
+          });
+          setFavs(initial);
+        }
+        setLoading(false);
+      });
+  }, [unitId, mockUnit]);
+
+  if (loading) {
+    return (
+      <div className={playerStyles.page}>
+        <div className={playerStyles.topBar}>
+          <div className={playerStyles.topLeft}>
+            <Link href="/dashboard" className={playerStyles.homeLink}>
+              <Logo />
+            </Link>
+          </div>
+          <Link href="/dashboard" className={playerStyles.saveBtn}>
+            Volver al inicio
+          </Link>
+        </div>
+        <div className={playerStyles.body} style={{ alignItems: "center" }}>
+          <p className={styles.title}>Cargando tarjetas…</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (lockedError) {
+    return (
+      <div className={playerStyles.page}>
+        <div className={playerStyles.topBar}>
+          <div className={playerStyles.topLeft}>
+            <Link href="/dashboard" className={playerStyles.homeLink}>
+              <Logo />
+            </Link>
+          </div>
+          <Link href="/dashboard" className={playerStyles.saveBtn}>
+            Volver al inicio
+          </Link>
+        </div>
+        <div className={playerStyles.body} style={{ alignItems: "center", textAlign: "center" }}>
+          <p className={styles.eyebrow}>Unidad bloqueada</p>
+          <h1 className={styles.title}>🔒 {lockedError}</h1>
+          <Link href="/dashboard" className={styles.nextBtn} style={{ marginTop: 16, textDecoration: "none" }}>
+            Volver al panel
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  if (cards.length === 0) notFound();
 
   const card = cards[index];
   const pct = Math.round(((index + 1) / cards.length) * 100);

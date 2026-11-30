@@ -5,6 +5,8 @@ import Link from "next/link";
 import DashboardShell from "../DashboardShell";
 import { getBestScore } from "@/lib/mock/progress";
 import { UNITS } from "@/lib/mock/data";
+import { getDashboard } from "@/lib/api";
+import type { DashboardData } from "@/lib/api";
 import styles from "./progreso.module.css";
 
 function RingSmall({ pct }: { pct: number }) {
@@ -33,23 +35,86 @@ function RingSmall({ pct }: { pct: number }) {
 
 export default function ProgresoPage() {
   const [scores, setScores] = useState<Record<string, number>>({});
+  const [dashboard, setDashboard] = useState<DashboardData | null>(null);
   const [openUnit, setOpenUnit] = useState<string | null>(null);
   const initialized = useRef(false);
 
   useEffect(() => {
     if (initialized.current) return;
     initialized.current = true;
+
     const s: Record<string, number> = {};
     UNITS.forEach((u) => { s[u.id] = getBestScore(u.id); });
     setScores(s);
+
+    getDashboard()
+      .then((data) => {
+        setDashboard(data);
+        const nextScores: Record<string, number> = { ...s };
+        data.units.forEach((au) => {
+          const local = getBestScore(au.unit_id);
+          nextScores[au.unit_id] = au.status === "COMPLETED" ? Math.max(local, 80) : local;
+        });
+        setScores(nextScores);
+      })
+      .catch(() => {
+        // Fallback a datos locales si el backend no responde
+      });
   }, []);
 
-  const totalUnits = UNITS.length;
-  const passedUnits = UNITS.filter((u) => (scores[u.id] ?? 0) >= u.passingScore).length;
-  const globalPct = totalUnits === 0 ? 0 : Math.round((passedUnits / totalUnits) * 100);
-  const avgScore = totalUnits === 0 ? 0 : Math.round(
-    UNITS.reduce((sum, u) => sum + (scores[u.id] ?? 0), 0) / totalUnits
-  );
+  const totalUnits = dashboard ? dashboard.total_units_count : UNITS.length;
+  const passedUnits = dashboard
+    ? dashboard.completed_units_count
+    : UNITS.filter((u) => (scores[u.id] ?? 0) >= u.passingScore).length;
+  const globalPct = dashboard
+    ? dashboard.global_progress_percent
+    : totalUnits === 0
+    ? 0
+    : Math.round((passedUnits / totalUnits) * 100);
+
+  const displayUnits = dashboard
+    ? [...dashboard.units]
+        .sort((a, b) => a.order - b.order)
+        .map((au) => {
+          const mockMeta = UNITS.find((u) => u.number === au.order);
+          const score = scores[au.unit_id] ?? (au.status === "COMPLETED" ? 80 : 0);
+          return {
+            id: au.unit_id,
+            number: au.order,
+            title: au.title,
+            status: au.status,
+            score,
+            description:
+              mockMeta?.description ??
+              "Estudia las tarjetas de la unidad y aprueba el cuestionario con al menos 80%.",
+            objectives: mockMeta?.objectives ?? [
+              "Comprender los conceptos clave de la unidad.",
+              "Aplicar los principios éticos y normativos en casos prácticos.",
+            ],
+            flashcards: mockMeta?.flashcards ?? [],
+          };
+        })
+    : UNITS.map((u) => {
+        const score = scores[u.id] ?? 0;
+        const passed = score >= u.passingScore;
+        return {
+          id: u.id,
+          number: u.number,
+          title: u.title,
+          status: passed ? ("COMPLETED" as const) : ("UNLOCKED" as const),
+          score,
+          description: u.description,
+          objectives: u.objectives,
+          flashcards: u.flashcards,
+        };
+      });
+
+  const avgScore =
+    displayUnits.length === 0
+      ? 0
+      : Math.round(
+          displayUnits.reduce((sum, u) => sum + u.score, 0) / displayUnits.length
+        );
 
   return (
     <DashboardShell>
@@ -104,11 +169,15 @@ export default function ProgresoPage() {
         </span>
       </div>
 
-      {UNITS.map((unit) => {
-        const score = scores[unit.id] ?? 0;
-        const passed = score >= unit.passingScore;
+      {displayUnits.map((unit) => {
+        const score = unit.score;
         const isOpen = openUnit === unit.id;
-        const statusLabel = passed ? "Aprobada" : "En progreso";
+        const statusLabel =
+          unit.status === "COMPLETED"
+            ? "Aprobada"
+            : unit.status === "LOCKED"
+            ? "Bloqueada"
+            : "En progreso";
 
         return (
           <div key={unit.id} className={styles.unitRow}>
@@ -133,7 +202,7 @@ export default function ProgresoPage() {
                 <p className={styles.unitStatus}>{statusLabel}</p>
               </div>
               <span className={styles.unitScore}>
-                {score}%
+                {unit.status === "COMPLETED" ? `${score}%` : "—"}
                 <span className={`${styles.chevron} ${isOpen ? styles.chevronOpen : ""}`}>
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <polyline points="6 9 12 15 18 9" />
@@ -157,25 +226,33 @@ export default function ProgresoPage() {
                   </ul>
                 </div>
 
-                <div className={styles.detailSection}>
-                  <p className={styles.detailLabel}>Conceptos revisados</p>
-                  <div className={styles.conceptsGrid}>
-                    {unit.flashcards.map((card) => (
-                      <span key={card.id} className={styles.conceptPill}>
-                        {card.concept}
-                      </span>
-                    ))}
+                {unit.flashcards.length > 0 && (
+                  <div className={styles.detailSection}>
+                    <p className={styles.detailLabel}>Conceptos revisados</p>
+                    <div className={styles.conceptsGrid}>
+                      {unit.flashcards.map((card) => (
+                        <span key={card.id} className={styles.conceptPill}>
+                          {card.concept}
+                        </span>
+                      ))}
+                    </div>
                   </div>
-                </div>
+                )}
 
-                <p className={styles.bestResult}>Mejor resultado: {score}%</p>
+                <p className={styles.bestResult}>
+                  {unit.status === "COMPLETED"
+                    ? `Unidad aprobada (mínimo 80%)`
+                    : `Mejor resultado: ${score}% (mínimo 80% para aprobar)`}
+                </p>
 
-                <Link
-                  href={`/dashboard/unidad/${unit.id}`}
-                  className={styles.continueLink}
-                >
-                  Continuar unidad
-                </Link>
+                {unit.status !== "LOCKED" && (
+                  <Link
+                    href={`/dashboard/unidad/${unit.id}`}
+                    className={styles.continueLink}
+                  >
+                    Continuar unidad
+                  </Link>
+                )}
               </div>
             )}
           </div>

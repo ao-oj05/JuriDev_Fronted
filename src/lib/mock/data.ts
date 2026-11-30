@@ -223,6 +223,6 @@ export const UNITS: Unit[] = [
         reviewHint: "Revisa el alcance de la prevención del daño.",
       },
     ],
-    passingScore: 70,
+    passingScore: 80,
   },
 ];
