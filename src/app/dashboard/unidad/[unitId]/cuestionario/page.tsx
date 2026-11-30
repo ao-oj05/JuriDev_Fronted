@@ -1,6 +1,6 @@
 "use client";
 
-import { use, useState } from "react";
+import { Suspense, use, useState } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { UNITS } from "@/lib/mock/data";
@@ -11,6 +11,18 @@ import playerStyles from "../../player.module.css";
 import styles from "./quiz.module.css";
 
 export default function QuizPage({
+  params,
+}: {
+  params: Promise<{ unitId: string }>;
+}) {
+  return (
+    <Suspense fallback={null}>
+      <QuizContent params={params} />
+    </Suspense>
+  );
+}
+
+function QuizContent({
   params,
 }: {
   params: Promise<{ unitId: string }>;

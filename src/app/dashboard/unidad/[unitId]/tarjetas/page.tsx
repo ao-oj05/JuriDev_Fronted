@@ -1,6 +1,6 @@
 "use client";
 
-import { use, useEffect, useRef, useState } from "react";
+import { Suspense, use, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -12,6 +12,18 @@ import playerStyles from "../../player.module.css";
 import styles from "./tarjetas.module.css";
 
 export default function FlashcardsPage({
+  params,
+}: {
+  params: Promise<{ unitId: string }>;
+}) {
+  return (
+    <Suspense fallback={null}>
+      <FlashcardsContent params={params} />
+    </Suspense>
+  );
+}
+
+function FlashcardsContent({
   params,
 }: {
   params: Promise<{ unitId: string }>;

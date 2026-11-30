@@ -1,6 +1,6 @@
 "use client";
 
-import { use } from "react";
+import { Suspense, use } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { UNITS } from "@/lib/mock/data";
@@ -11,6 +11,18 @@ import playerStyles from "../player.module.css";
 import styles from "./intro.module.css";
 
 export default function UnitIntroPage({
+  params,
+}: {
+  params: Promise<{ unitId: string }>;
+}) {
+  return (
+    <Suspense fallback={null}>
+      <UnitIntroContent params={params} />
+    </Suspense>
+  );
+}
+
+function UnitIntroContent({
   params,
 }: {
   params: Promise<{ unitId: string }>;
