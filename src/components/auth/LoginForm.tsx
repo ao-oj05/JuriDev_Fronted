@@ -20,37 +20,22 @@ export default function LoginForm() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
-  function loginAsTestUser(customEmail?: string) {
-    const cleanEmail = customEmail?.trim() || "prueba@juridev.local";
-    setToken("dev-test-token");
-    setUser({
-      id: "test-user-1",
-      full_name: "Usuario de Prueba",
-      email: cleanEmail,
-      privacy_notice_accepted: true,
-      privacy_notice_accepted_at: new Date().toISOString(),
-      privacy_notice_version: "v1.0-2026",
-    });
-    router.push("/dashboard");
-  }
-
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError(null);
 
-    if (email && !EMAIL_RE.test(email)) {
+    if (!email) {
+      setError("Ingresa tu correo electrónico.");
+      return;
+    }
+
+    if (!EMAIL_RE.test(email)) {
       setError("Ingresa un correo electrónico válido.");
       return;
     }
 
-    // Modo prueba: si no se ingresa contraseña, permite entrar sin conectar al backend(de mietras ).
     if (!password) {
-      loginAsTestUser(email);
-      return;
-    }
-
-    if (!email) {
-      setError("Ingresa tu correo electrónico.");
+      setError("Ingresa tu contraseña.");
       return;
     }
 
@@ -115,15 +100,6 @@ export default function LoginForm() {
 
       <button className={styles.submit} type="submit" disabled={loading}>
         {loading ? "Iniciando sesión…" : "Iniciar sesión"}
-      </button>
-
-      <button
-        className={styles.testButton}
-        type="button"
-        onClick={() => loginAsTestUser(email)}
-        disabled={loading}
-      >
-        Entrar sin contraseña (modo prueba)
       </button>
 
       <p className={styles.alt}>
