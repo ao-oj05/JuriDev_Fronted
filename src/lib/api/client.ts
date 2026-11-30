@@ -4,11 +4,11 @@
  *
  * — Lee el token JWT automáticamente de localStorage ("juridev_token").
  * — Lanza ApiError con el código HTTP en caso de respuesta no-OK.
- * — Base URL: NEXT_PUBLIC_API_URL (default: http://localhost:4000/api/v1).
+ * — Base URL: NEXT_PUBLIC_API_URL (default: https://juridev-backend.danemm.com/api/v1).
  */
 
 const API_BASE = (
-  process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000/api/v1"
+  process.env.NEXT_PUBLIC_API_URL ?? "https://juridev-backend.danemm.com/api/v1"
 ).replace(/\/$/, "");
 
 /** Error estructurado: transporta el código HTTP de la API (401, 403, 409…). */
