@@ -1,11 +1,54 @@
-/**
- * Almacenamiento local del progreso del usuario (modo mock sin backend).
- * Cuando el backend esté disponible, sustituir por llamadas a la API.
- */
+import type { UnitSummary } from "@/lib/api/types";
+
+/** Almacenamiento local de progreso y favoritos; las puntuaciones se aíslan por cuenta. */
 
 const KEY_FAVORITES = "juridev_favorites";
 const KEY_BEST_SCORES = "juridev_best_scores";
 const KEY_UNIT_PROGRESS = "juridev_unit_progress";
+
+function getBestScoresKey(): string | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const rawUser = localStorage.getItem("juridev_user");
+    if (!rawUser) return null;
+    const user = JSON.parse(rawUser) as { id?: unknown };
+    return typeof user.id === "string" && user.id
+      ? `${KEY_BEST_SCORES}:${encodeURIComponent(user.id)}`
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+export function subscribeBestScores(callback: () => void) {
+  if (typeof window === "undefined") return () => {};
+  window.addEventListener("storage", callback);
+  window.addEventListener("juridev-best-scores-updated", callback);
+  return () => {
+    window.removeEventListener("storage", callback);
+    window.removeEventListener("juridev-best-scores-updated", callback);
+  };
+}
+
+export function getBestScoresSnapshot(): string {
+  const key = getBestScoresKey();
+  return key ? localStorage.getItem(key) ?? "{}" : "{}";
+}
+
+export function getServerBestScoresSnapshot(): string {
+  return "{}";
+}
+
+export function parseBestScoresSnapshot(snapshot: string): Record<string, number> {
+  try {
+    const scores: unknown = JSON.parse(snapshot);
+    return scores && typeof scores === "object"
+      ? (scores as Record<string, number>)
+      : {};
+  } catch {
+    return {};
+  }
+}
 
 function parse<T>(key: string, fallback: T): T {
   if (typeof window === "undefined") return fallback;
@@ -45,15 +88,37 @@ export function isFavorite(cardId: string): boolean {
 
 /* ── Mejor puntaje por unidad ───────────────────────── */
 export function getBestScore(unitId: string): number {
-  const scores = parse<Record<string, number>>(KEY_BEST_SCORES, {});
+  const key = getBestScoresKey();
+  if (!key) return 0;
+  const scores = parse<Record<string, number>>(key, {});
   return scores[unitId] ?? 0;
 }
 export function saveBestScore(unitId: string, score: number) {
-  const scores = parse<Record<string, number>>(KEY_BEST_SCORES, {});
+  const key = getBestScoresKey();
+  if (!key) return;
+  const scores = parse<Record<string, number>>(key, {});
   if (score > (scores[unitId] ?? 0)) {
     scores[unitId] = score;
-    save(KEY_BEST_SCORES, scores);
+    save(key, scores);
+    window.dispatchEvent(new Event("juridev-best-scores-updated"));
   }
+}
+
+export function mergeLocalUnitProgress(units: UnitSummary[]): UnitSummary[] {
+  let previousCompleted = false;
+  return [...units]
+    .sort((a, b) => a.order - b.order)
+    .map((unit) => {
+      const completed =
+        unit.status === "COMPLETED" || getBestScore(unit.unit_id) >= 80;
+      const status = completed
+        ? "COMPLETED"
+        : unit.status === "LOCKED" && previousCompleted
+        ? "UNLOCKED"
+        : unit.status;
+      previousCompleted = status === "COMPLETED";
+      return { ...unit, status };
+    });
 }
 
 /* ── Progreso de tarjetas vistas ────────────────────── */

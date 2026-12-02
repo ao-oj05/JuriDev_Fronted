@@ -1,9 +1,14 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
-import { getUser } from "@/lib/auth/token";
-import { getBestScore } from "@/lib/mock/progress";
+import {
+  getBestScoresSnapshot,
+  getServerBestScoresSnapshot,
+  mergeLocalUnitProgress,
+  parseBestScoresSnapshot,
+  subscribeBestScores,
+} from "@/lib/mock/progress";
 import { UNITS } from "@/lib/mock/data";
 import { getDashboard, ApiError } from "@/lib/api";
 import type { AuthUser } from "@/types/auth";
@@ -43,48 +48,85 @@ function RingProgress({ pct }: { pct: number }) {
 }
 
 /** Calcula progreso global con datos mock (fallback cuando el backend no responde) */
-function localProgress(unitIds: string[]) {
-  const passed = unitIds.filter((id) => getBestScore(id) >= 80).length;
+function localProgress(unitIds: string[], scores: Record<string, number>) {
+  const passed = unitIds.filter((id) => (scores[id] ?? 0) >= 80).length;
   return {
     pct: unitIds.length === 0 ? 0 : Math.round((passed / unitIds.length) * 100),
     passed,
   };
 }
 
+function subscribeUser(callback: () => void) {
+  if (typeof window === "undefined") return () => {};
+  window.addEventListener("storage", callback);
+  window.addEventListener("juridev-user-updated", callback);
+  return () => {
+    window.removeEventListener("storage", callback);
+    window.removeEventListener("juridev-user-updated", callback);
+  };
+}
+
+function getUserSnapshot(): string | null {
+  return window.localStorage.getItem("juridev_user");
+}
+
+function getServerUserSnapshot(): string | null {
+  return null;
+}
+
 export default function DashboardPage() {
-  const [user, setUser] = useState<AuthUser | null>(null);
-  const [pct, setPct] = useState(0);
-  const [passed, setPassed] = useState(0);
+  const userRaw = useSyncExternalStore(subscribeUser, getUserSnapshot, getServerUserSnapshot);
+  const bestScoresSnapshot = useSyncExternalStore(
+    subscribeBestScores,
+    getBestScoresSnapshot,
+    getServerBestScoresSnapshot
+  );
+  const scores = parseBestScoresSnapshot(bestScoresSnapshot);
+  let user: AuthUser | null = null;
+  try {
+    user = userRaw ? (JSON.parse(userRaw) as AuthUser) : null;
+  } catch {
+    user = null;
+  }
+  const local = localProgress(UNITS.map((unit) => unit.id), scores);
+  const [apiProgress, setApiProgress] = useState<{ pct: number; passed: number } | null>(null);
   const [apiUnits, setApiUnits] = useState<UnitSummary[] | null>(null);
-  const initialized = useRef(false);
 
   useEffect(() => {
-    if (initialized.current) return;
-    initialized.current = true;
-
-    const u = getUser<AuthUser>();
-    setUser(u);
-
+    let active = true;
     // Intentar cargar datos reales del backend
     getDashboard()
       .then((data) => {
-        setPct(data.global_progress_percent);
-        setPassed(data.completed_units_count);
-        setApiUnits(data.units);
+        if (!active) return;
+        const mergedUnits = mergeLocalUnitProgress(data.units);
+        const localPassed = mergedUnits.filter(
+          (unit) => unit.status === "COMPLETED"
+        ).length;
+        const total = data.total_units_count || mergedUnits.length;
+        setApiProgress({
+          pct: Math.max(
+            data.global_progress_percent,
+            total === 0 ? 0 : Math.round((localPassed / total) * 100)
+          ),
+          passed: Math.max(data.completed_units_count, localPassed),
+        });
+        setApiUnits(mergedUnits);
       })
       .catch((err) => {
-        // Fallback a datos locales si el backend no está disponible
-        if (!(err instanceof ApiError) || err.status >= 500) {
-          const ids = UNITS.map((u2) => u2.id);
-          const local = localProgress(ids);
-          setPct(local.pct);
-          setPassed(local.passed);
-        }
+        if (!active) return;
+        // El progreso local permanece visible si el backend no responde.
+        if (err instanceof ApiError && err.status < 500) return;
         // Si es 401 → el router lo manejará con el guard de sesión
       });
-  }, []);
+
+    return () => {
+      active = false;
+    };
+  }, [bestScoresSnapshot]);
 
   const firstName = user?.full_name?.split(" ")[0] ?? "estudiante";
+  const pct = apiProgress?.pct ?? local.pct;
+  const passed = apiProgress?.passed ?? local.passed;
 
   return (
     <DashboardShell>
@@ -122,7 +164,10 @@ export default function DashboardPage() {
                 description: u.description,
                 durationMin: u.durationMin,
                 flashcardsCount: u.flashcards.length,
-                status: undefined,
+                status:
+                  (scores[u.id] ?? 0) >= u.passingScore
+                    ? ("COMPLETED" as const)
+                    : undefined,
               }))
           ).map((unit) => {
             const isLocked = unit.status === "LOCKED";

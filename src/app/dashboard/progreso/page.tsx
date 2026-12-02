@@ -1,9 +1,15 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import DashboardShell from "../DashboardShell";
-import { getBestScore } from "@/lib/mock/progress";
+import {
+  getBestScoresSnapshot,
+  getServerBestScoresSnapshot,
+  mergeLocalUnitProgress,
+  parseBestScoresSnapshot,
+  subscribeBestScores,
+} from "@/lib/mock/progress";
 import { UNITS } from "@/lib/mock/data";
 import { getDashboard } from "@/lib/api";
 import type { DashboardData } from "@/lib/api";
@@ -34,40 +40,46 @@ function RingSmall({ pct }: { pct: number }) {
 }
 
 export default function ProgresoPage() {
-  const [scores, setScores] = useState<Record<string, number>>({});
+  const bestScoresSnapshot = useSyncExternalStore(
+    subscribeBestScores,
+    getBestScoresSnapshot,
+    getServerBestScoresSnapshot
+  );
+  const scores = parseBestScoresSnapshot(bestScoresSnapshot);
   const [dashboard, setDashboard] = useState<DashboardData | null>(null);
   const [openUnit, setOpenUnit] = useState<string | null>(null);
-  const initialized = useRef(false);
 
   useEffect(() => {
-    if (initialized.current) return;
-    initialized.current = true;
-
-    const s: Record<string, number> = {};
-    UNITS.forEach((u) => { s[u.id] = getBestScore(u.id); });
-    setScores(s);
-
+    let active = true;
     getDashboard()
       .then((data) => {
-        setDashboard(data);
-        const nextScores: Record<string, number> = { ...s };
-        data.units.forEach((au) => {
-          const local = getBestScore(au.unit_id);
-          nextScores[au.unit_id] = au.status === "COMPLETED" ? Math.max(local, 80) : local;
-        });
-        setScores(nextScores);
+        if (!active) return;
+        const mergedUnits = mergeLocalUnitProgress(data.units);
+        setDashboard({ ...data, units: mergedUnits });
       })
       .catch(() => {
         // Fallback a datos locales si el backend no responde
       });
-  }, []);
+
+    return () => {
+      active = false;
+    };
+  }, [bestScoresSnapshot]);
 
   const totalUnits = dashboard ? dashboard.total_units_count : UNITS.length;
+  const localPassedUnits = dashboard
+    ? dashboard.units.filter(
+        (unit) => unit.status === "COMPLETED" || (scores[unit.unit_id] ?? 0) >= 80
+      ).length
+    : 0;
   const passedUnits = dashboard
-    ? dashboard.completed_units_count
+    ? Math.max(dashboard.completed_units_count, localPassedUnits)
     : UNITS.filter((u) => (scores[u.id] ?? 0) >= u.passingScore).length;
   const globalPct = dashboard
-    ? dashboard.global_progress_percent
+    ? Math.max(
+        dashboard.global_progress_percent,
+        totalUnits === 0 ? 0 : Math.round((passedUnits / totalUnits) * 100)
+      )
     : totalUnits === 0
     ? 0
     : Math.round((passedUnits / totalUnits) * 100);
@@ -77,7 +89,8 @@ export default function ProgresoPage() {
         .sort((a, b) => a.order - b.order)
         .map((au) => {
           const mockMeta = UNITS.find((u) => u.number === au.order);
-          const score = scores[au.unit_id] ?? (au.status === "COMPLETED" ? 80 : 0);
+          const localScore = scores[au.unit_id] ?? 0;
+          const score = localScore || (au.status === "COMPLETED" ? 80 : 0);
           return {
             id: au.unit_id,
             number: au.order,

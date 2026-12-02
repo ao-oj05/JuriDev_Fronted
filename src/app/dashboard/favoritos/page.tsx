@@ -3,20 +3,30 @@
 import { useEffect, useRef, useState } from "react";
 import DashboardShell from "../DashboardShell";
 import { getFavorites as getMockFavorites, toggleFavorite as mockToggle } from "@/lib/mock/progress";
-import { getFavorites, toggleFavorite } from "@/lib/api";
+import { getDashboard, getFavorites, toggleFavorite } from "@/lib/api";
 import { UNITS } from "@/lib/mock/data";
 import type { Flashcard } from "@/lib/mock/data";
 import type { FavoriteCard } from "@/lib/api";
 import styles from "./favoritos.module.css";
 
-type FavCard = { id: string; concept: string; definition: string; unitTitle: string };
+type FavCard = {
+  id: string;
+  unitId: string;
+  concept: string;
+  definition: string;
+  unitTitle: string;
+};
 
-function toFavCard(fc: FavoriteCard): FavCard {
+function toFavCard(fc: FavoriteCard, unitTitles: Record<string, string>): FavCard {
   return {
     id: fc.card_id,
+    unitId: fc.unit_id,
     concept: fc.concept,
     definition: fc.definition,
-    unitTitle: fc.unit_id,
+    unitTitle:
+      unitTitles[fc.unit_id] ??
+      UNITS.find((unit) => unit.id === fc.unit_id)?.title ??
+      "Unidad de estudio",
   };
 }
 
@@ -26,7 +36,13 @@ function buildMockCards(): FavCard[] {
   for (const unit of UNITS) {
     for (const card of unit.flashcards as Flashcard[]) {
       if (favIds.includes(card.id)) {
-        result.push({ id: card.id, concept: card.concept, definition: (card as unknown as { explanation: string }).explanation, unitTitle: unit.title });
+        result.push({
+          id: card.id,
+          unitId: unit.id,
+          concept: card.concept,
+          definition: (card as unknown as { explanation: string }).explanation,
+          unitTitle: unit.title,
+        });
       }
     }
   }
@@ -37,6 +53,7 @@ export default function FavoritosPage() {
   const [cards, setCards] = useState<FavCard[]>([]);
   const [flipped, setFlipped] = useState<Record<string, boolean>>({});
   const [useApi, setUseApi] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const initialized = useRef(false);
 
   useEffect(() => {
@@ -44,9 +61,15 @@ export default function FavoritosPage() {
     initialized.current = true;
 
     // Intentar cargar desde backend
-    getFavorites()
-      .then((data) => {
-        setCards(data.favorite_cards.map(toFavCard));
+    Promise.all([
+      getFavorites(),
+      getDashboard().catch(() => null),
+    ])
+      .then(([data, dashboard]) => {
+        const titles = Object.fromEntries(
+          dashboard?.units.map((unit) => [unit.unit_id, unit.title]) ?? []
+        );
+        setCards(data.favorite_cards.map((card) => toFavCard(card, titles)));
         setUseApi(true);
       })
       .catch(() => {
@@ -62,11 +85,14 @@ export default function FavoritosPage() {
   async function handleRemoveFav(id: string, e: React.MouseEvent) {
     e.stopPropagation();
     if (useApi) {
-      // Encontrar unit_id del card
       const card = cards.find((c) => c.id === id);
-      if (card) {
-        await toggleFavorite({ unit_id: card.unitTitle, card_id: id }).catch(() => {});
+      if (!card) return;
+      try {
+        await toggleFavorite({ unit_id: card.unitId, card_id: id });
         setCards((prev) => prev.filter((c) => c.id !== id));
+        setError(null);
+      } catch {
+        setError("No se pudo quitar la tarjeta de favoritos. Intenta de nuevo.");
       }
     } else {
       mockToggle(id);
@@ -83,6 +109,8 @@ export default function FavoritosPage() {
       <p className={styles.subtitle}>
         Vuelve a los conceptos que guardaste y toca cada tarjeta para ver su explicación.
       </p>
+
+      {error && <p role="alert">{error}</p>}
 
       {cards.length === 0 ? (
         <div className={styles.empty}>
@@ -110,7 +138,7 @@ export default function FavoritosPage() {
                 <div className={`${styles.face} ${styles.front}`}>
                   <div className={styles.cardTopRow}>
                     <span className={styles.cardUnit}>
-                      {card.unitTitle.toUpperCase()}
+                      {card.unitTitle}
                     </span>
                     <button
                       className={styles.favHeart}
